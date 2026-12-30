@@ -38,6 +38,9 @@ function qrSvg(text) {
     </g></svg>`;
 }
 
+const BARCODE = (() => { let x = 0, r = ""; const w = [1,2,1,1,3,1,2,1,1,2,3,1,1,2,1,3,1,1,2,1,1,3,2,1,1,2,1,1,3,1];
+  w.forEach((b, i) => { if (i % 2 === 0) r += `<rect x="${x}" y="0" width="${b}" height="28"/>`; x += b; });
+  return `<svg viewBox="0 0 ${x} 28" preserveAspectRatio="none" fill="#141210">${r}</svg>`; })();
 const esc = s => s.replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
 
 const html = `<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8">
@@ -64,11 +67,10 @@ body{font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;color:#141210}
 .small{font-size:6.6pt;text-align:center;color:#5d5751;margin-top:1.6mm;line-height:1.5}
 .foot{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end}
 .barcode{width:17mm;text-align:center;font-size:4.5pt;letter-spacing:.1em}
-.barcode div{height:7mm;margin-bottom:.6mm;background:repeating-linear-gradient(90deg,#141210 0 .25mm,transparent .25mm .7mm,#141210 .7mm 1.1mm,transparent 1.1mm 1.35mm,#141210 1.35mm 1.55mm,transparent 1.55mm 2.2mm)}
-.grain{position:absolute;inset:0;pointer-events:none;opacity:.5;mix-blend-mode:multiply;
- background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .45 0 0 0 0 .4 0 0 0 .12 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.barcode svg{display:block;width:17mm;height:7mm;margin-bottom:.6mm}
 /* verso */
-.lines{margin-top:7mm;flex:1;background:repeating-linear-gradient(transparent 0 8.7mm,rgba(20,18,16,.28) 8.7mm 8.95mm)}
+.lines{margin-top:7mm;flex:1;display:flex;flex-direction:column}
+.lines i{display:block;height:8.95mm;border-bottom:.25mm solid #b7b1a9;flex:none}
 .v-title{font-family:'Bodoni Moda',serif;font-size:21pt;line-height:1;margin-top:6mm}
 .v-title i{font-style:italic}
 </style></head><body>
@@ -84,21 +86,19 @@ body{font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;color:#141210}
   <p class="small">Le prochain weekend, c'est toi qui le choisis.</p>
   <div class="foot">
     <p class="label" style="line-height:1.7">Édition limitée<br><span style="color:#77706a">1 exemplaire</span></p>
-    <div class="barcode"><div></div>0 01 2027</div>
+    <div class="barcode">${BARCODE}0 01 2027</div>
   </div>
-  <div class="grain"></div>
 </section>
 
 <section class="face">
   <div class="row label"><span>Weekend — N°01</span><span>p. 00</span></div>
   <div class="rule" style="margin-top:2mm"></div>
   <p class="v-title">Un mot <i>avant.</i></p>
-  <div class="lines"></div>
+  <div class="lines">${"<i></i>".repeat(9)}</div>
   <div class="foot" style="margin-top:4mm">
     <p class="label" style="color:#77706a;line-height:1.7">Imprimé à Manneville-la-Pipard<br>Lu à Paris</p>
     <p class="serif" style="font-style:italic;font-size:10pt">Hiver 2027</p>
   </div>
-  <div class="grain"></div>
 </section>
 </body></html>`;
 
