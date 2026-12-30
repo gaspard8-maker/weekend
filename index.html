@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f2ede4">
+<title>Weekend — N°01</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;1,6..96,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f2ede4; --ink:#141210; --grey:#77706a; --line:#141210; --red:#8e1b1b;
+  --serif:'Bodoni Moda',Didot,'Times New Roman',serif;
+  --sans:'Helvetica Neue',Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--paper)}
+body{font-family:var(--sans);color:var(--ink);overflow:hidden;-webkit-font-smoothing:antialiased}
+/* grain papier */
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;opacity:.35;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .45 0 0 0 0 .4 0 0 0 .18 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+main{position:relative;height:100dvh;max-width:520px;margin:0 auto}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;overflow-y:auto;
+  padding:calc(70px + env(safe-area-inset-top)) 24px calc(44px + env(safe-area-inset-bottom));
+  visibility:hidden;pointer-events:none}
+.screen.active{visibility:visible;pointer-events:auto}
+
+/* folio (numéro de page, façon magazine) */
+#folio{position:fixed;top:calc(20px + env(safe-area-inset-top));left:0;right:0;max-width:520px;margin:0 auto;padding:0 24px;
+  display:flex;justify-content:space-between;font-size:10px;letter-spacing:.18em;text-transform:uppercase;z-index:5;transition:opacity .5s;background:var(--paper);padding-top:calc(20px + env(safe-area-inset-top));padding-bottom:14px;top:0}
+#folio.hide{opacity:0}
+#folio::after{content:"";position:absolute;left:24px;right:24px;bottom:0;height:1px;background:var(--line);transform-origin:left;transform:scaleX(var(--p,0));transition:transform .9s cubic-bezier(.7,0,.2,1)}
+
+/* rideau entre les pages */
+#wipe{position:fixed;inset:0;background:var(--ink);z-index:40;transform:scaleY(0);transform-origin:bottom;pointer-events:none}
+#wipe.in{transition:transform .55s cubic-bezier(.7,0,.3,1);transform:scaleY(1)}
+#wipe.out{transition:transform .55s cubic-bezier(.7,0,.3,1);transform:scaleY(0);transform-origin:top}
+
+/* apparitions */
+.ln{display:block;overflow:hidden;padding-bottom:.06em}
+.ln>span{display:block;transform:translateY(110%)}
+.active .ln>span{animation:up 1s cubic-bezier(.2,.75,.2,1) forwards;animation-delay:calc(.15s + var(--d,0)*.09s)}
+@keyframes up{to{transform:none}}
+.fade{opacity:0}
+.active .fade{animation:fade 1s ease forwards;animation-delay:calc(.3s + var(--d,0)*.09s)}
+@keyframes fade{to{opacity:1}}
+.rule{height:1px;background:var(--line);transform:scaleX(0);transform-origin:left}
+.active .rule{animation:rule 1.1s cubic-bezier(.7,0,.2,1) forwards;animation-delay:calc(.2s + var(--d,0)*.09s)}
+@keyframes rule{to{transform:scaleX(1)}}
+
+/* typo */
+.label{font-size:10px;letter-spacing:.2em;text-transform:uppercase}
+.muted{color:var(--grey)}
+h2{font-family:var(--serif);font-weight:400;font-size:clamp(40px,11vw,54px);line-height:.98;letter-spacing:-.02em;margin:14px 0 14px}
+h2 i{font-style:italic}
+.lede{font-size:14px;line-height:1.55;color:var(--grey);margin-bottom:22px;max-width:34ch}
+
+/* bouton */
+.btn{display:flex;align-items:center;justify-content:space-between;width:100%;border:1px solid var(--ink);background:var(--ink);color:var(--paper);
+  padding:18px 20px;font:500 12px var(--sans);letter-spacing:.18em;text-transform:uppercase;cursor:pointer;position:relative;overflow:hidden;transition:opacity .3s}
+.btn .arr{transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+.btn:active .arr{transform:translateX(6px)}
+.btn:disabled{opacity:.25;pointer-events:none}
+.btn.back{width:auto;background:transparent;color:var(--ink);padding:18px 18px}
+.nav{display:flex;gap:10px;margin-top:auto;padding-top:26px}
+
+/* ===== COUVERTURE ===== */
+.cover{padding-top:calc(20px + env(safe-area-inset-top))}
+.cover .top{display:flex;justify-content:space-between}
+.mast{font-family:var(--serif);font-weight:500;font-size:18.2vw;line-height:.84;letter-spacing:-.04em;text-align:center;margin:12px 0 0;white-space:nowrap}
+@media(min-width:520px){.mast{font-size:94px}}
+.cover .hero{margin-top:auto;padding-top:24px}
+.cover .for{font-family:var(--serif);font-style:italic;font-size:22px;margin-bottom:6px}
+.cover .big{font-family:var(--serif);font-size:clamp(34px,9.6vw,46px);line-height:1;letter-spacing:-.02em}
+.cover .lines{display:grid;grid-template-columns:1fr auto;gap:18px;align-items:end;margin:26px 0 22px}
+.cover .lines p{font-size:12px;line-height:1.5;margin-bottom:8px}
+.cover .lines b{font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:10.5px;display:block}
+.barcode{width:74px;text-align:center;font-size:8px;letter-spacing:.1em}
+.barcode div{height:40px;margin-bottom:3px;background:repeating-linear-gradient(90deg,var(--ink) 0 1px,transparent 1px 3px,var(--ink) 3px 5px,transparent 5px 6px,var(--ink) 6px 7px,transparent 7px 10px,var(--ink) 10px 11px,transparent 11px 12px)}
+.ticker{overflow:hidden;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);padding:9px 0;margin-bottom:14px;white-space:nowrap}
+.ticker span{display:inline-block;font-size:10px;letter-spacing:.24em;text-transform:uppercase;animation:tick 22s linear infinite}
+@keyframes tick{to{transform:translateX(-50%)}}
+
+/* ===== ÉDITO ===== */
+.edito p{font-family:var(--serif);font-size:20px;line-height:1.5;margin-bottom:16px}
+.edito p:first-child::first-letter{font-size:64px;float:left;line-height:.8;margin:6px 8px 0 0}
+.sign{font-family:var(--serif);font-style:italic;font-size:22px;margin-top:6px}
+
+/* ===== PROGRAMME (liste) ===== */
+.count{display:flex;justify-content:space-between;padding-bottom:10px}
+.list{border-top:1px solid var(--ink)}
+.item{display:grid;grid-template-columns:34px 1fr 28px;gap:10px;align-items:start;width:100%;text-align:left;background:none;border:0;
+  border-bottom:1px solid rgba(20,18,16,.18);padding:16px 0;color:var(--ink);cursor:pointer;font-family:inherit;opacity:0;transform:translateY(14px);position:relative}
+.active .item{animation:item .8s cubic-bezier(.2,.75,.2,1) forwards;animation-delay:calc(.35s + var(--i)*.04s)}
+@keyframes item{to{opacity:1;transform:none}}
+.item::before{content:"";position:absolute;inset:0 -24px;background:var(--ink);transform:scaleX(0);transform-origin:left;transition:transform .5s cubic-bezier(.7,0,.2,1);z-index:-1}
+.item .n{font-size:10px;letter-spacing:.1em;padding-top:6px;transition:color .4s}
+.item .t{font-family:var(--serif);font-size:22px;line-height:1.1;display:block;transition:color .4s}
+.item .d{font-size:12.5px;line-height:1.45;color:var(--grey);display:block;margin-top:4px;transition:color .4s}
+.item .k{width:26px;height:26px;border:1px solid currentColor;border-radius:50%;display:grid;place-items:center;font-size:11px;margin-top:2px;transition:all .4s}
+.item.sel::before{transform:scaleX(1)}
+.item.sel .n,.item.sel .t{color:var(--paper)}
+.item.sel .d{color:#b9b1a7}
+.item.sel .k{background:var(--paper);color:var(--ink);border-color:var(--paper)}
+.item.no{animation:no .35s!important;opacity:1;transform:none}
+@keyframes no{30%{transform:translateX(-5px)}70%{transform:translateX(5px)}}
+.list-wrap{position:relative;z-index:0}
+
+/* ===== DÉTAILS ===== */
+.q{margin-bottom:28px}
+.q .label{display:block;margin-bottom:12px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{border:1px solid var(--ink);background:transparent;color:var(--ink);padding:10px 14px;font:14px var(--sans);cursor:pointer;transition:background .3s,color .3s}
+.opt.sel{background:var(--ink);color:var(--paper)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:1px;background:var(--ink);outline:none;margin:16px 0}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;background:var(--ink);border:4px solid var(--paper);outline:1px solid var(--ink);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;background:var(--ink);border:3px solid var(--paper);border-radius:0}
+.q .ends{display:flex;justify-content:space-between;margin:0}
+#vibe-out{font-family:var(--serif);font-style:italic;font-size:22px;margin-top:12px}
+
+textarea,input[type=text]{width:100%;border:0;border-bottom:1px solid var(--ink);background:transparent;color:var(--ink);
+  padding:10px 0;font:16px/1.6 var(--sans);resize:none;outline:none;border-radius:0}
+textarea.lined{background:repeating-linear-gradient(transparent 0 31px,rgba(20,18,16,.18) 31px 32px);line-height:32px;border:0;padding:0}
+::placeholder{color:#a9a199;font-family:var(--serif);font-style:italic}
+
+/* ===== RÉCAP ===== */
+.row{display:grid;grid-template-columns:96px 1fr;gap:12px;padding:14px 0;border-bottom:1px solid rgba(20,18,16,.18)}
+.row:first-child{border-top:1px solid var(--ink)}
+.row .v{font-family:var(--serif);font-size:18px;line-height:1.35}
+.err{font-size:12px;color:var(--red);margin-top:12px;min-height:16px}
+
+/* ===== FIN ===== */
+.end{justify-content:center}
+.end .huge{font-family:var(--serif);font-size:clamp(64px,19vw,96px);line-height:.88;letter-spacing:-.04em}
+.end .huge i{font-style:italic}
+.ps{margin-top:40px;font-family:var(--serif);font-style:italic;font-size:17px;color:var(--grey);opacity:0;transition:opacity 1.5s 3s}
+.active .ps{opacity:1}
+
+/* ===== ENVELOPPE CACHÉE ===== */
+#secret{position:fixed;z-index:6;bottom:calc(12px + env(safe-area-inset-bottom));right:max(24px,calc(50% - 236px));
+  width:26px;height:19px;border:0;background:none;cursor:pointer;opacity:0;pointer-events:none;transition:opacity 1.2s;padding:0}
+#secret.visible{opacity:.28;pointer-events:auto}
+#secret.found{opacity:.12}
+#secret.beg{opacity:.85;animation:nudge 3s infinite}
+@keyframes nudge{0%,78%,100%{transform:none}82%{transform:rotate(-10deg) translateY(-3px)}86%{transform:rotate(8deg) translateY(-3px)}90%{transform:none}}
+#secret svg{width:100%;height:100%;display:block}
+
+#modal{position:fixed;inset:0;z-index:30;display:flex;align-items:flex-end;justify-content:center;
+  padding:20px 20px calc(36px + env(safe-area-inset-bottom));background:rgba(242,237,228,.92);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
+  opacity:0;visibility:hidden;transition:opacity .5s,visibility 0s .5s}
+#modal.open{opacity:1;visibility:visible;transition:opacity .5s}
+#modal .x{position:absolute;top:calc(16px + env(safe-area-inset-top));right:18px;background:none;border:0;font:500 11px var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--ink);cursor:pointer;padding:8px}
+.env{position:relative;width:min(340px,88vw);aspect-ratio:1.5;margin-bottom:calc(50dvh - 130px);transition:margin 1s cubic-bezier(.2,.8,.2,1);filter:drop-shadow(0 18px 24px rgba(60,40,20,.18))}
+.env .back{position:absolute;inset:0;background:#c9b597}
+.env .front{position:absolute;inset:0;z-index:3;pointer-events:none;
+  background:linear-gradient(to top right,#dccbb0 50%,transparent 50.4%) left/50.4% 100% no-repeat,linear-gradient(to top left,#d5c3a6 50%,transparent 50.4%) right/50.4% 100% no-repeat}
+.env .flap{position:absolute;top:0;left:0;right:0;height:60%;z-index:4;transform-origin:top;transition:transform .8s cubic-bezier(.5,0,.3,1),z-index 0s .4s;
+  background:linear-gradient(to bottom right,#cfbc9e 50%,transparent 50.4%) left/50.4% 100% no-repeat,linear-gradient(to bottom left,#cfbc9e 50%,transparent 50.4%) right/50.4% 100% no-repeat}
+.env .wax{position:absolute;left:50%;top:54%;width:42px;height:42px;margin:-21px 0 0 -21px;border-radius:50%;z-index:5;background:var(--red);
+  color:#e9c9b8;display:grid;place-items:center;font:italic 20px var(--serif);box-shadow:inset 0 0 0 4px rgba(0,0,0,.12),0 3px 6px rgba(0,0,0,.25);transition:opacity .4s,transform .5s}
+.env .card{position:absolute;left:5%;right:5%;bottom:5%;height:88%;z-index:2;background:#faf7f1;padding:24px 20px;overflow-y:auto;opacity:0;
+  transition:height 1.1s cubic-bezier(.2,.8,.2,1) .6s,opacity .3s .5s}
+#modal.opened .env .flap{transform:rotateX(180deg);z-index:1}
+#modal.opened .env .wax{opacity:0;transform:scale(.5)}
+#modal.opened .env .card{opacity:1;z-index:6;height:min(620px,calc(100dvh - 120px));transition:opacity .4s .5s,height 1.1s cubic-bezier(.2,.8,.2,1) .6s,z-index 0s .6s}
+#modal.opened .env{margin-bottom:0}
+.card h3{font-family:var(--serif);font-weight:400;font-size:30px;line-height:1;margin:8px 0 10px}
+.card h3 i{font-style:italic}
+.card p{font-size:13px;line-height:1.5;color:var(--grey);margin-bottom:6px}
+.card label{display:block;font-size:10px;letter-spacing:.18em;text-transform:uppercase;margin:20px 0 2px}
+.card .btn{margin-top:24px}
+.card .sealed{display:none;padding-top:24px}
+.card.done form{display:none}
+.card.done .sealed{display:block}
+
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<div id="folio" class="hide"><span>Weekend — N°01</span><span id="pg">p. 01</span></div>
+<div id="wipe"></div>
+
+<button id="secret" aria-label="enveloppe">
+  <svg viewBox="0 0 26 19"><rect x=".5" y=".5" width="25" height="18" fill="#d5c3a6" stroke="#141210" stroke-width=".8"/><path d="M.8 1 13 10.5 25.2 1" fill="none" stroke="#141210" stroke-width=".8"/><circle cx="13" cy="10.5" r="2.4" fill="#8e1b1b"/></svg>
+</button>
+
+<main>
+  <!-- 0 · COUVERTURE -->
+  <section class="screen cover active" data-s="0">
+    <div class="top label fade" style="--d:0"><span>N°01</span><span>Hiver 2027</span></div>
+    <div class="rule" style="--d:1;margin-top:10px"></div>
+    <h1 class="mast"><span class="ln"><span>WEEKEND</span></span></h1>
+    <div class="rule" style="--d:3"></div>
+
+    <div class="hero">
+      <p class="for fade" style="--d:4">Pour <span class="js-her"></span>,</p>
+      <div class="big">
+        <span class="ln" style="--d:5"><span>le prochain weekend,</span></span>
+        <span class="ln" style="--d:6"><span><i>c'est toi</i> qui</span></span>
+        <span class="ln" style="--d:7"><span>le choisis.</span></span>
+      </div>
+      <div class="lines fade" style="--d:9">
+        <div>
+          <p><b>16 idées</b>Rien de touristique, t'inquiète.</p>
+          <p><b>Toi &amp; moi</b>Paris, un samedi, ou tout le weekend.</p>
+        </div>
+        <div class="barcode"><div></div>0 01 2027</div>
+      </div>
+    </div>
+    <div class="ticker fade" style="--d:10"><span>Weekend · Toi &amp; moi · Paris · Samedi · Dimanche · Weekend · Toi &amp; moi · Paris · Samedi · Dimanche · </span></div>
+    <button class="btn fade" style="--d:11" onclick="go(1)"><span>Ouvrir</span><span class="arr">→</span></button>
+  </section>
+
+  <!-- 1 · ÉDITO -->
+  <section class="screen" data-s="1">
+    <p class="label fade">L'édito</p>
+    <h2><span class="ln" style="--d:1"><span>Avant</span></span><span class="ln" style="--d:2"><span><i>de commencer</i></span></span></h2>
+    <div class="rule" style="--d:3;margin-bottom:22px"></div>
+    <div class="edito fade" style="--d:5">
+      <p>Toi t'es à Paris, moi à Manneville, et on se voit que le weekend. Du coup j'ai envie que chacun compte un peu plus.</p>
+      <p>Alors cette fois, c'est toi qui choisis ce qu'on fait. J'ai mis quelques idées, t'as le droit de ne pas être d'accord.</p>
+      <p>Je m'occupe du reste.</p>
+      <p class="sign">— <span class="js-me"></span></p>
+    </div>
+    <div class="nav"><button class="btn back" onclick="go(0)">←</button><button class="btn" onclick="go(2)"><span>Le programme</span><span class="arr">→</span></button></div>
+  </section>
+
+  <!-- 2 · PROGRAMME -->
+  <section class="screen" data-s="2">
+    <p class="label fade">Le programme</p>
+    <h2><span class="ln" style="--d:1"><span>On fait</span></span><span class="ln" style="--d:2"><span><i>quoi ?</i></span></span></h2>
+    <p class="lede fade" style="--d:3">Choisis jusqu'à trois idées, dans l'ordre de tes préférences.</p>
+    <div class="count label fade" style="--d:4"><span class="muted">Ta sélection</span><span id="cnt">0 / 3</span></div>
+    <div class="list-wrap"><div class="list" id="list"></div></div>
+    <div class="nav"><button class="btn back" onclick="go(1)">←</button><button class="btn" id="b2" disabled onclick="go(3)"><span>Suivant</span><span class="arr">→</span></button></div>
+  </section>
+
+  <!-- 3 · DÉTAILS -->
+  <section class="screen" data-s="3">
+    <p class="label fade">Les détails</p>
+    <h2><span class="ln" style="--d:1"><span>Et</span></span><span class="ln" style="--d:2"><span><i>comment ?</i></span></span></h2>
+    <div class="rule" style="--d:3;margin-bottom:24px"></div>
+    <div class="q fade" style="--d:4"><span class="label">Quand</span><div class="opts" data-q="moment" data-single></div></div>
+    <div class="q fade" style="--d:5"><span class="label">L'ambiance</span>
+      <input type="range" id="vibe" min="0" max="100" value="50">
+      <div class="ends label muted"><span>Tranquille</span><span>On bouge</span></div>
+      <div id="vibe-out"></div>
+    </div>
+    <div class="q fade" style="--d:6"><span class="label">Pour manger <span class="muted">— plusieurs choix possibles</span></span><div class="opts" data-q="food"></div></div>
+    <div class="nav"><button class="btn back" onclick="go(2)">←</button><button class="btn" id="b3" disabled onclick="go(4)"><span>Suivant</span><span class="arr">→</span></button></div>
+  </section>
+
+  <!-- 4 · MOT -->
+  <section class="screen" data-s="4">
+    <p class="label fade">Courrier des lecteurs</p>
+    <h2><span class="ln" style="--d:1"><span>Un truc</span></span><span class="ln" style="--d:2"><span><i>à ajouter ?</i></span></span></h2>
+    <p class="lede fade" style="--d:3">Un endroit que t'as repéré, une condition, ou rien du tout. C'est facultatif.</p>
+    <div class="fade" style="--d:4"><textarea id="note" class="lined" rows="8" placeholder="Écris ici…"></textarea></div>
+    <div class="nav"><button class="btn back" onclick="go(3)">←</button><button class="btn" onclick="go(5)"><span>Récap</span><span class="arr">→</span></button></div>
+  </section>
+
+  <!-- 5 · RÉCAP -->
+  <section class="screen" data-s="5">
+    <p class="label fade">Récapitulatif</p>
+    <h2><span class="ln" style="--d:1"><span>Notre</span></span><span class="ln" style="--d:2"><span><i>weekend</i></span></span></h2>
+    <div class="fade" style="--d:3" id="recap"></div>
+    <div class="err" id="err"></div>
+    <div class="nav"><button class="btn back" onclick="go(4)">←</button><button class="btn" id="send" onclick="sendMain()"><span class="txt">C'est validé</span><span class="arr">→</span></button></div>
+  </section>
+
+  <!-- 6 · FIN -->
+  <section class="screen end" data-s="6">
+    <p class="label fade">Fin</p>
+    <div class="rule" style="--d:1;margin:14px 0 22px"></div>
+    <div class="huge"><span class="ln" style="--d:2"><span>C'est</span></span><span class="ln" style="--d:3"><span><i>noté.</i></span></span></div>
+    <p class="lede fade" style="--d:5;margin-top:24px;font-size:15px">J'ai bien reçu tes choix. Je m'occupe de tout, toi t'as juste à être là.</p>
+    <p class="ps" id="ps">P.S. Il y a une enveloppe cachée quelque part sur l'écran.</p>
+  </section>
+</main>
+
+<!-- ENVELOPPE -->
+<div id="modal">
+  <button class="x" onclick="closeLetter()">Fermer ✕</button>
+  <div class="env">
+    <div class="back"></div>
+    <div class="card" id="card">
+      <form onsubmit="sendSecret(event)">
+        <p class="label" style="color:var(--ink)">Confidentiel</p>
+        <h3>Tu l'as <i>trouvée.</i></h3>
+        <p>Celle-là c'est pour plus tard. Dis-moi tout, je garde ça pour moi.</p>
+        <label for="trip">Où tu veux partir en vacances avec moi</label>
+        <input type="text" id="trip" placeholder="Une ville, un pays…" required>
+        <label for="trip-why">On y ferait quoi</label>
+        <textarea id="trip-why" rows="2" placeholder="Raconte…"></textarea>
+        <label for="wish">Ce que tu veux pour 2027</label>
+        <textarea id="wish" rows="3" placeholder="Pour toi, pour nous…" required></textarea>
+        <button class="btn" id="send2" type="submit"><span class="txt">Fermer l'enveloppe</span><span class="arr">→</span></button>
+        <div class="err" id="err2"></div>
+      </form>
+      <div class="sealed">
+        <p class="label" style="color:var(--ink)">Bien reçu</p>
+        <h3>C'est entre <i>nous.</i></h3>
+        <p>J'ai ta lettre. On en reparle bientôt.</p>
+      </div>
+    </div>
+    <div class="front"></div>
+    <div class="flap"></div>
+    <div class="wax js-initial"></div>
+  </div>
+</div>
+
+<script>
+/* ==================== RÉGLAGES ==================== */
+const CONFIG = {
+  email: "gaspardfouquet8@gmail.com",   // l'adresse où tu reçois ses réponses
+  her:   "Jade",                     // son prénom
+  me:    "Gaspard",                     // ton prénom (signature de l'édito)
+};
+
+const ACTIVITIES = [
+  {t:"Atelier poterie",              d:"On fait chacun un truc. Même raté, on le garde."},
+  {t:"Les fripes",                   d:"Tu me choisis une tenue, je t'en choisis une. On porte ce que l'autre a pris."},
+  {t:"Une expo mode",                d:"Celle que tu veux. Tu m'emmènes et tu m'expliques."},
+  {t:"Ciné au Champo",               d:"Un vieux film dans une petite salle, et on en parle après."},
+  {t:"Le parc de Belleville",        d:"On prend à manger et on reste jusqu'au coucher du soleil."},
+  {t:"Le canal de l'Ourcq à vélo",   d:"Vélib depuis La Villette, on roule jusqu'où on veut."},
+  {t:"Les puces de Vanves",          d:"Le dimanche matin, chacun trouve un truc pour l'autre."},
+  {t:"Bar à jeux",                   d:"On joue jusqu'à ce que quelqu'un s'énerve."},
+  {t:"Karaoké",                      d:"Une box rien que pour nous deux."},
+  {t:"Concert dans une petite salle",d:"Un groupe qu'on connaît pas, à la Maroquinerie ou ailleurs."},
+  {t:"Escalade",                     d:"Une salle de bloc. On essaie, on tombe, on recommence."},
+  {t:"On cuisine",                   d:"Marché d'Aligre le matin, on cuisine chez toi le soir."},
+  {t:"La Petite Ceinture",           d:"Les anciennes voies ferrées. Il paraît que c'est beau."},
+  {t:"Patinoire",                    d:"Je vais sûrement tomber. Tu pourras rire."},
+  {t:"On reste à l'appart",          d:"Film, plaid, on commande. Ça me va aussi."},
+  {t:"Je m'occupe de tout",          d:"Tu sais rien jusqu'au jour J."},
+];
+const MOMENTS = ["Samedi","Samedi soir","Dimanche","Tout le weekend"];
+const FOODS   = ["Brunch","Petit resto","Street food","On cuisine","Pique-nique","On commande"];
+const PAGES   = 6;
+
+/* ==================== ÉTAT ==================== */
+const S = JSON.parse(localStorage.getItem("wk2")||"null") || {acts:[],moment:null,food:[],vibe:50,note:""};
+const save = () => localStorage.setItem("wk2",JSON.stringify(S));
+let cur = 0, busy = false;
+document.querySelectorAll(".js-her").forEach(n=>n.textContent=CONFIG.her);
+document.querySelectorAll(".js-me").forEach(n=>n.textContent=CONFIG.me);
+document.querySelector(".js-initial").textContent = CONFIG.her.trim()[0].toUpperCase();
+
+/* ==================== PAGES ==================== */
+function go(n){
+  if(busy || n===cur) return; busy = true;
+  const wipe = document.getElementById("wipe");
+  wipe.className = "in";
+  setTimeout(()=>{
+    document.querySelector(`.screen[data-s="${cur}"]`).classList.remove("active");
+    const to = document.querySelector(`.screen[data-s="${n}"]`);
+    to.scrollTop = 0; to.classList.add("active"); cur = n;
+    const f = document.getElementById("folio");
+    f.classList.toggle("hide", n===0);
+    f.style.setProperty("--p", n/PAGES);
+    document.getElementById("pg").textContent = "p. " + String(n+1).padStart(2,"0");
+    const sec = document.getElementById("secret");
+    if(n>=1) sec.classList.add("visible");
+    if(n===6 && !localStorage.getItem("wk2-secret")) setTimeout(()=>sec.classList.add("beg"),5000);
+    if(n===5) buildRecap();
+    wipe.className = "out";
+    setTimeout(()=>{ wipe.className=""; busy=false; },560);
+  },560);
+}
+
+/* ==================== PROGRAMME ==================== */
+const list = document.getElementById("list");
+ACTIVITIES.forEach((a,i)=>{
+  const b = document.createElement("button");
+  b.className="item"; b.style.setProperty("--i",i);
+  b.innerHTML = `<span class="n">${String(i+1).padStart(2,"0")}</span><span><span class="t">${a.t}</span><span class="d">${a.d}</span></span><span class="k"></span>`;
+  b.onclick = () => {
+    const k = S.acts.indexOf(i);
+    if(k>-1) S.acts.splice(k,1);
+    else if(S.acts.length<3) S.acts.push(i);
+    else { b.classList.remove("no"); void b.offsetWidth; b.classList.add("no"); return; }
+    save(); renderActs();
+  };
+  list.appendChild(b);
+});
+function renderActs(){
+  [...list.children].forEach((b,i)=>{ const k=S.acts.indexOf(i); b.classList.toggle("sel",k>-1); b.querySelector(".k").textContent = k>-1?k+1:""; });
+  document.getElementById("cnt").textContent = S.acts.length+" / 3";
+  document.getElementById("b2").disabled = !S.acts.length;
+}
+
+/* ==================== DÉTAILS ==================== */
+function makeOpts(q,arr){
+  const box = document.querySelector(`[data-q="${q}"]`), single = box.hasAttribute("data-single");
+  arr.forEach(v=>{
+    const o = document.createElement("button"); o.className="opt"; o.textContent=v;
+    o.onclick = () => { if(single) S[q] = S[q]===v?null:v; else { const k=S[q].indexOf(v); k>-1?S[q].splice(k,1):S[q].push(v); } save(); renderOpts(); };
+    box.appendChild(o);
+  });
+}
+function renderOpts(){
+  document.querySelectorAll(".opt").forEach(o=>{ const q=o.parentNode.dataset.q; o.classList.toggle("sel", Array.isArray(S[q])?S[q].includes(o.textContent):S[q]===o.textContent); });
+  document.getElementById("b3").disabled = !(S.moment && S.food.length);
+}
+makeOpts("moment",MOMENTS); makeOpts("food",FOODS);
+const vibe=document.getElementById("vibe"), vibeOut=document.getElementById("vibe-out");
+const vibeLabel = v => v<20?"Très tranquille":v<42?"Plutôt tranquille":v<60?"Un peu des deux":v<82?"Plutôt on bouge":"On bouge beaucoup";
+vibe.oninput = () => { S.vibe=+vibe.value; vibeOut.textContent=vibeLabel(S.vibe); save(); };
+const note=document.getElementById("note"); note.oninput = () => { S.note=note.value; save(); };
+
+/* ==================== RÉCAP ==================== */
+const esc = s => s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+function buildRecap(){
+  document.getElementById("recap").innerHTML =
+    `<div class="row"><span class="label">Programme</span><span class="v">${S.acts.map((i,k)=>`${k+1}. ${ACTIVITIES[i].t}`).join("<br>")}</span></div>
+     <div class="row"><span class="label">Quand</span><span class="v">${S.moment}</span></div>
+     <div class="row"><span class="label">Ambiance</span><span class="v">${vibeLabel(S.vibe)}</span></div>
+     <div class="row"><span class="label">Manger</span><span class="v">${S.food.join(", ")}</span></div>
+     ${S.note.trim()?`<div class="row"><span class="label">Ton mot</span><span class="v">${esc(S.note.trim()).replace(/\n/g,"<br>")}</span></div>`:""}`;
+}
+
+/* ==================== MAILS (FormSubmit) ==================== */
+async function sendMail(subject, fields){
+  const r = await fetch(`https://formsubmit.co/ajax/${CONFIG.email}`,{method:"POST",
+    headers:{"Content-Type":"application/json","Accept":"application/json"},
+    body:JSON.stringify({_subject:subject,_template:"box",_captcha:"false",...fields})});
+  const j = await r.json().catch(()=>({}));
+  if(!r.ok || String(j.success)!=="true") throw new Error(j.message||"échec");
+}
+const now = () => new Date().toLocaleString("fr-FR",{dateStyle:"full",timeStyle:"short"});
+
+async function sendMain(){
+  const btn=document.getElementById("send"), err=document.getElementById("err");
+  btn.disabled=true; err.textContent="";
+  try{
+    await sendMail(`${CONFIG.her} a choisi votre prochain weekend`,{
+      "Programme (par ordre de préférence)": S.acts.map((i,k)=>`${k+1}. ${ACTIVITIES[i].t} : ${ACTIVITIES[i].d}`).join("\n"),
+      "Quand": S.moment,
+      "Ambiance": `${vibeLabel(S.vibe)} (${S.vibe}/100, 0 = très tranquille, 100 = on bouge beaucoup)`,
+      "Pour manger": S.food.join(", "),
+      "Son mot": S.note.trim()||"(rien)",
+      "Envoyé le": now(),
+    });
+    go(6);
+  }catch(e){ err.textContent="L'envoi n'a pas marché. Vérifie ta connexion et réessaie."; console.error(e); }
+  finally{ btn.disabled=false; }
+}
+
+/* ==================== ENVELOPPE ==================== */
+const modal=document.getElementById("modal");
+document.getElementById("secret").onclick = () => { modal.classList.add("open"); setTimeout(()=>modal.classList.add("opened"),450); };
+function closeLetter(){ modal.classList.remove("opened"); setTimeout(()=>modal.classList.remove("open"),800); }
+if(localStorage.getItem("wk2-secret")) document.getElementById("card").classList.add("done");
+async function sendSecret(ev){
+  ev.preventDefault();
+  const btn=document.getElementById("send2"), err=document.getElementById("err2");
+  btn.disabled=true; err.textContent="";
+  try{
+    await sendMail(`L'enveloppe secrète de ${CONFIG.her}`,{
+      "Où elle veut partir en vacances avec toi": document.getElementById("trip").value.trim(),
+      "Ce qu'elle voudrait y faire": document.getElementById("trip-why").value.trim()||"(rien)",
+      "Ce qu'elle veut pour 2027": document.getElementById("wish").value.trim(),
+      "Envoyé le": now(),
+    });
+    localStorage.setItem("wk2-secret","1");
+    document.getElementById("card").classList.add("done");
+    const s=document.getElementById("secret"); s.classList.remove("beg"); s.classList.add("found");
+    setTimeout(closeLetter,3500);
+  }catch(e){ err.textContent="L'envoi n'a pas marché, réessaie."; console.error(e); }
+  finally{ btn.disabled=false; }
+}
+
+/* ==================== RESTAURATION ==================== */
+renderActs(); renderOpts(); vibe.value=S.vibe; vibeOut.textContent=vibeLabel(S.vibe); note.value=S.note;
+</script>
+</body>
+</html>
