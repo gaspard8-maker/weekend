@@ -26,6 +26,7 @@ main{position:relative;height:100dvh;max-width:520px;margin:0 auto}
   padding:calc(70px + env(safe-area-inset-top)) 24px calc(44px + env(safe-area-inset-bottom));
   visibility:hidden;pointer-events:none}
 .screen.active{visibility:visible;pointer-events:auto}
+.screen>*{flex-shrink:0}
 
 /* folio (numéro de page, façon magazine) */
 #folio{position:fixed;top:calc(20px + env(safe-area-inset-top));left:0;right:0;max-width:520px;margin:0 auto;padding:0 24px;
@@ -317,6 +318,7 @@ const CONFIG = {
   email: "gaspardfouquet8@gmail.com",   // l'adresse où tu reçois ses réponses
   her:   "Jade",                     // son prénom
   me:    "Gaspard",                     // ton prénom (signature de l'édito)
+  web3formsKey: "COLLE_TA_CLE_ICI",      // clé gratuite de web3forms.com (envoi principal)
 };
 
 const ACTIVITIES = [
@@ -424,11 +426,39 @@ function buildRecap(){
 
 /* ==================== MAILS (FormSubmit) ==================== */
 async function sendMail(subject, fields){
-  const r = await fetch(`https://formsubmit.co/ajax/${CONFIG.email}`,{method:"POST",
-    headers:{"Content-Type":"application/json","Accept":"application/json"},
-    body:JSON.stringify({_subject:subject,_template:"box",_captcha:"false",...fields})});
-  const j = await r.json().catch(()=>({}));
-  if(!r.ok || String(j.success)!=="true") throw new Error(j.message||"échec");
+  const errors = [];
+  // 1) Web3Forms (principal)
+  if(CONFIG.web3formsKey && !CONFIG.web3formsKey.startsWith("COLLE")){
+    try{
+      const r = await fetch("https://api.web3forms.com/submit",{method:"POST",
+        headers:{"Content-Type":"application/json","Accept":"application/json"},
+        body:JSON.stringify({access_key:CONFIG.web3formsKey,subject,from_name:"Weekend N°01",...fields})});
+      const j = await r.json().catch(()=>({}));
+      if(r.ok && j.success) return;
+      errors.push("Web3Forms : "+(j.message||("HTTP "+r.status)));
+    }catch(e){ errors.push("Web3Forms : "+e.message); }
+  }
+  // 2) FormSubmit (secours)
+  try{
+    const r = await fetch(`https://formsubmit.co/ajax/${CONFIG.email}`,{method:"POST",
+      headers:{"Content-Type":"application/json","Accept":"application/json"},
+      body:JSON.stringify({_subject:subject,_template:"box",_captcha:"false",...fields})});
+    const j = await r.json().catch(()=>({}));
+    if(r.ok && String(j.success)==="true") return;
+    errors.push("FormSubmit : "+(j.message||("HTTP "+r.status)));
+  }catch(e){ errors.push("FormSubmit : "+e.message); }
+  const err = new Error(errors.join(" | ")); err.subject = subject; err.fields = fields; throw err;
+}
+// 3) dernier recours : on ouvre son appli mail avec tout déjà écrit
+function mailtoLink(subject, fields){
+  const body = Object.entries(fields).map(([k,v])=>`${k} :\n${v}`).join("\n\n");
+  return `mailto:${CONFIG.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+}
+function showFallback(box, e, onDone){
+  box.innerHTML = "L'envoi automatique n'a pas marché. Appuie ici pour l'envoyer depuis ton appli mail :"+
+    `<br><a href="${mailtoLink(e.subject||"Weekend",e.fields||{})}" class="btn" style="margin-top:10px;text-decoration:none"><span>Envoyer par mail</span><span class="arr">→</span></a>`+
+    `<small style="display:block;margin-top:8px;color:#77706a">Détail : ${esc(String(e.message||e))}</small>`;
+  box.querySelector("a").addEventListener("click",()=>setTimeout(onDone,1500));
 }
 const now = () => new Date().toLocaleString("fr-FR",{dateStyle:"full",timeStyle:"short"});
 
@@ -445,7 +475,7 @@ async function sendMain(){
       "Envoyé le": now(),
     });
     go(6);
-  }catch(e){ err.innerHTML="L'envoi n'a pas marché. Vérifie ta connexion et réessaie.<br><small style='color:#77706a'>Détail : "+esc(String(e.message||e))+"</small>"; console.error(e); }
+  }catch(e){ console.error(e); showFallback(err, e, ()=>go(6)); }
   finally{ btn.disabled=false; }
 }
 
@@ -454,6 +484,12 @@ const modal=document.getElementById("modal");
 document.getElementById("secret").onclick = () => { modal.classList.add("open"); setTimeout(()=>modal.classList.add("opened"),450); };
 function closeLetter(){ modal.classList.remove("opened"); setTimeout(()=>modal.classList.remove("open"),800); }
 if(localStorage.getItem("wk2-secret")) document.getElementById("card").classList.add("done");
+function sealedDone(){
+  localStorage.setItem("wk2-secret","1");
+  document.getElementById("card").classList.add("done");
+  const s=document.getElementById("secret"); s.classList.remove("beg"); s.classList.add("found");
+  setTimeout(closeLetter,3500);
+}
 async function sendSecret(ev){
   ev.preventDefault();
   const btn=document.getElementById("send2"), err=document.getElementById("err2");
@@ -465,11 +501,8 @@ async function sendSecret(ev){
       "Ce qu'elle veut pour 2027": document.getElementById("wish").value.trim(),
       "Envoyé le": now(),
     });
-    localStorage.setItem("wk2-secret","1");
-    document.getElementById("card").classList.add("done");
-    const s=document.getElementById("secret"); s.classList.remove("beg"); s.classList.add("found");
-    setTimeout(closeLetter,3500);
-  }catch(e){ err.innerHTML="L'envoi n'a pas marché, réessaie.<br><small style='color:#77706a'>Détail : "+esc(String(e.message||e))+"</small>"; console.error(e); }
+    sealedDone();
+  }catch(e){ console.error(e); showFallback(err, e, sealedDone); }
   finally{ btn.disabled=false; }
 }
 
