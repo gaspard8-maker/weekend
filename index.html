@@ -445,7 +445,7 @@ async function sendMain(){
       "Envoyé le": now(),
     });
     go(6);
-  }catch(e){ err.textContent="L'envoi n'a pas marché. Vérifie ta connexion et réessaie."; console.error(e); }
+  }catch(e){ err.innerHTML="L'envoi n'a pas marché. Vérifie ta connexion et réessaie.<br><small style='color:#77706a'>Détail : "+esc(String(e.message||e))+"</small>"; console.error(e); }
   finally{ btn.disabled=false; }
 }
 
@@ -469,7 +469,7 @@ async function sendSecret(ev){
     document.getElementById("card").classList.add("done");
     const s=document.getElementById("secret"); s.classList.remove("beg"); s.classList.add("found");
     setTimeout(closeLetter,3500);
-  }catch(e){ err.textContent="L'envoi n'a pas marché, réessaie."; console.error(e); }
+  }catch(e){ err.innerHTML="L'envoi n'a pas marché, réessaie.<br><small style='color:#77706a'>Détail : "+esc(String(e.message||e))+"</small>"; console.error(e); }
   finally{ btn.disabled=false; }
 }
 
